@@ -158,7 +158,7 @@ görə StudentID → StudentEmail → FirstName asılılığı tranzitiv asılı
 | Cədvəl (SQL adı) | Sütunlar | PK | FK |
 |---|---|---|---|
 | **departments** | dept_id, dept_name *(UNIQUE)*, building | dept_id | — |
-| **instructors** | instructor_id, first_name, last_name, email *(UNIQUE)*, dept_id | instructor_id | dept_id → departments |
+| **instructors** | instructor_id, first_name, last_name, dept_id | instructor_id | dept_id → departments |
 | **students** | student_id, first_name, last_name, email *(UNIQUE)* | student_id | — |
 | **student_phones** | student_id, phone | (student_id, phone) | student_id → students |
 | **courses** | course_code, course_title, credits, dept_id, instructor_id | course_code | dept_id → departments, instructor_id → instructors |
