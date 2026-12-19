@@ -86,3 +86,94 @@ CourseTitle, Credits, DeptName, DeptBuilding, Instructor, <u>Semester</u>, Grade
 götürür. (StudentID, CourseCode) da kifayət deyil, çünki tələbə eyni kursu başqa semestrdə
 yenidən götürə bilər. Ona görə açar mürəkkəbdir: **(StudentID, CourseCode, Semester)**. Bu açar
 eyni tələbənin eyni semestrdə eyni kursa iki dəfə yazılmasına da imkan vermir.
+
+## 3. İkinci normal forma (2NF)
+
+**Qayda:** cədvəl 1NF-də olmalıdır və heç bir qeyri-açar atribut mürəkkəb açarın yalnız bir
+**hissəsindən** asılı olmamalıdır (qismən asılılıq olmamalıdır).
+
+**Registration_1NF** cədvəlinin açarı (StudentID, CourseCode, Semester) mürəkkəbdir. Funksional
+asılılıqlar:
+
+| Asılılıq | Növ |
+|---|---|
+| StudentID → FirstName, LastName, StudentEmail | **qismən** (açarın yalnız StudentID hissəsindən) |
+| CourseCode → CourseTitle, Credits, DeptName, DeptBuilding, Instructor | **qismən** (açarın yalnız CourseCode hissəsindən) |
+| (StudentID, CourseCode, Semester) → Grade | **tam** (bütün açardan) |
+
+Tələbənin adı və e-poçtu kursdan və semestrdən asılı deyil. Kursun adı, krediti, fakültəsi və
+müəllimi isə tələbədən asılı deyil. Məhz buna görə bu məlumat hər qeydiyyatda təkrarlanırdı.
+Qismən asılı olan atributları öz açarları ilə ayrı cədvəllərə çıxarırıq. Əsas cədvəldə yalnız
+bütün açardan asılı olan `Grade` qalır.
+
+**Students_2NF** (<u>StudentID</u>, FirstName, LastName, StudentEmail)
+- **PK:** StudentID
+
+**StudentPhones_2NF** (<u>StudentID</u>, <u>Phone</u>)
+- **PK:** (StudentID, Phone). Cədvəldə qeyri-açar atribut yoxdur, ona görə dəyişmir.
+
+**Courses_2NF** (<u>CourseCode</u>, CourseTitle, Credits, DeptName, DeptBuilding, Instructor)
+- **PK:** CourseCode
+
+**Enrollments_2NF** (<u>StudentID</u>, <u>CourseCode</u>, <u>Semester</u>, Grade)
+- **PK:** (StudentID, CourseCode, Semester)
+- StudentID → Students_2NF, CourseCode → Courses_2NF
+
+| CourseCode | CourseTitle | Credits | DeptName | DeptBuilding | Instructor |
+|---|---|---|---|---|---|
+| CS101 | Proqramlaşdırmaya giriş | 4 | Kompüter elmləri | A korpusu | R. Həsənov |
+| CS205 | Verilənlər bazası | 3 | Kompüter elmləri | A korpusu | N. İsmayılov |
+| MATH201 | Xətti cəbr | 3 | Riyaziyyat | C korpusu | L. Əliyeva |
+| ECON110 | Mikroiqtisadiyyat | 3 | İqtisadiyyat | B korpusu | F. Quliyev |
+
+**Nə həll olundu:** tələbənin e-poçtu artıq bir yerdə saxlanılır. ECON110 qeydiyyatı silinəndə
+kursun özü `Courses_2NF`-də qalır. Tələbəsi olmayan yeni kurs da əlavə etmək olur. Amma
+`Courses_2NF`-də fakültənin binası hələ də hər kurs üçün təkrarlanır (Kompüter elmləri → A
+korpusu iki dəfə yazılıb). Bunu növbəti addımda həll edirik.
+
+## 4. Üçüncü normal forma (3NF)
+
+**Qayda:** cədvəl 2NF-də olmalıdır və heç bir qeyri-açar atribut başqa qeyri-açar atribut
+vasitəsilə açardan asılı olmamalıdır (tranzitiv asılılıq olmamalıdır).
+
+**Courses_2NF** cədvəlində tranzitiv asılılıqlar:
+
+| Tranzitiv zəncir | İzah |
+|---|---|
+| CourseCode → DeptName → **DeptBuilding** | Bina kursdan yox, **fakültədən** asılıdır. Fakültə köçəndə bina hər kursda ayrıca dəyişməlidir. |
+| CourseCode → Instructor → (müəllimin fakültəsi) | Hər müəllim bir fakültəyə aiddir. Müəllim haqqında məlumat kursun yox, müəllimin özünün xüsusiyyətidir və bir neçə kursda təkrarlanır. |
+
+`DeptBuilding` qeyri-açar atribut olan `DeptName`-dən asılıdır, açardan isə yalnız onun
+vasitəsilə asılıdır. Fakültəni ayrı **Departments** cədvəlinə, müəllimi isə ayrı
+**Instructors** cədvəlinə çıxarırıq. Kurs onlara xarici açarla istinad edir. Fakültə üçün
+`DeptID` açarı seçirik, fakültə adını isə `UNIQUE` edirik. Beləliklə eyni fakültə iki fərqli
+yazılışla daxil edilə bilməz. Hekayədəki ikiqat ödəniş səhvi də buradan yaranmışdı.
+
+`Students` cədvəlində `StudentEmail` da tələbəni birmənalı müəyyən edir (alternativ açar). Ona
+görə StudentID → StudentEmail → FirstName asılılığı tranzitiv asılılıq sayılmır və cədvəl artıq
+3NF-dədir.
+
+### Son 3NF dizaynı (6 cədvəl)
+
+| Cədvəl (SQL adı) | Sütunlar | PK | FK |
+|---|---|---|---|
+| **departments** | dept_id, dept_name *(UNIQUE)*, building | dept_id | — |
+| **instructors** | instructor_id, first_name, last_name, email *(UNIQUE)*, dept_id | instructor_id | dept_id → departments |
+| **students** | student_id, first_name, last_name, email *(UNIQUE)* | student_id | — |
+| **student_phones** | student_id, phone | (student_id, phone) | student_id → students |
+| **courses** | course_code, course_title, credits, dept_id, instructor_id | course_code | dept_id → departments, instructor_id → instructors |
+| **enrollments** | student_id, course_code, semester, grade | (student_id, course_code, semester) | student_id → students, course_code → courses |
+
+**Əlaqələr və kardinallıq:**
+- departments **1 — N** instructors (fakültədə çox müəllim var, müəllim bir fakültəyə aiddir)
+- departments **1 — N** courses (hər kurs bir fakültəyə aiddir)
+- instructors **1 — N** courses (hər kursu bir müəllim tədris edir, müəllim bir neçə kurs apara bilər)
+- students **1 — N** student_phones (tələbənin bir neçə telefonu ola bilər)
+- students **M — N** courses, **enrollments** birləşdirici cədvəli vasitəsilə
+  (students 1 — N enrollments N — 1 courses)
+
+**Anomaliyalar necə aradan qalxdı:**
+- *Daxil etmə:* yeni kurs, müəllim və ya fakültə heç bir qeydiyyat olmadan əlavə edilir.
+- *Yeniləmə:* fakültənin binası və tələbənin e-poçtu yalnız **bir** sətirdə dəyişdirilir.
+- *Silmə:* qeydiyyatı silmək yalnız `enrollments`-dən bir sətri silir. Kurs, müəllim və fakültə
+  məlumatı itmir.
