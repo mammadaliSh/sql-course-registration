@@ -1,7 +1,7 @@
 # Hissə 1: Normallaşdırma
 
 **Layihə:** Tələbələrin kurslara qeydiyyatı  
-**Tələbə:** Mammadali Shabanov  
+**Tələbə:** Mammadali Shabanov (ID: M2026201211)  
 **DBMS:** PostgreSQL
 
 ## 0. Başlanğıc cədvəl (normallaşdırılmamış, UNF)
@@ -118,6 +118,8 @@ bütün açardan asılı olan `Grade` qalır.
 **Enrollments_2NF** (<u>StudentID</u>, <u>CourseCode</u>, <u>Semester</u>, Grade)
 - **PK:** (StudentID, CourseCode, Semester)
 - StudentID → Students_2NF, CourseCode → Courses_2NF
+
+**Courses_2NF** cədvəlinin məlumatı (təkrarlar artıq yoxdur, hər kurs bir dəfə yazılıb):
 
 | CourseCode | CourseTitle | Credits | DeptName | DeptBuilding | Instructor |
 |---|---|---|---|---|---|
